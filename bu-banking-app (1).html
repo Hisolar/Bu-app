@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>bu banking — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08080f;--panel:#0c0c1c;--surface:#111124;--surface2:#171730;--surface3:#1d1d3a;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);
+  --accent:#7c3aed;--accent2:#8b5cf6;--accent3:#a78bfa;--accent-glow:rgba(124,58,237,0.15);
+  --text-primary:#eeeeff;--text-secondary:#7777aa;--text-muted:#44445a;
+  --success:#10b981;--success-bg:rgba(16,185,129,0.1);
+  --danger:#f43f5e;--danger-bg:rgba(244,63,94,0.1);
+  --warning:#f59e0b;--warning-bg:rgba(245,158,11,0.1);--info:#38bdf8;
+  --font-d:'Cormorant Garamond',Georgia,serif;--font-ui:'Outfit',system-ui,sans-serif;
+  --r-sm:6px;--r-md:10px;--r-lg:16px;--r-xl:22px;
+  --sidebar-w:240px;--ease:cubic-bezier(.4,0,.2,1);
+  --bottom-nav-h:64px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text-primary);font-family:var(--font-ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR OVERLAY */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;transition:opacity .25s var(--ease);}
+.sidebar-overlay.open{opacity:1}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 1rem;position:relative;z-index:50;transition:transform .28s var(--ease);}
+.sidebar::after{content:'';position:absolute;top:0;right:-1px;width:1px;height:100%;background:linear-gradient(to bottom,transparent,rgba(124,58,237,0.4) 40%,rgba(124,58,237,0.2) 70%,transparent);}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px;margin-bottom:2.5rem}
+.brand-mark{width:36px;height:36px;border-radius:var(--r-md);background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-mark svg{width:18px;height:18px}
+.brand-text strong{display:block;font-size:14px;font-weight:600;color:var(--text-primary)}
+.brand-text span{font-size:10px;color:var(--text-muted);letter-spacing:.15em;text-transform:uppercase}
+.nav-label{font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--text-muted);padding:0 10px;margin-bottom:6px}
+.nav{display:flex;flex-direction:column;gap:2px;margin-bottom:1.5rem}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r-md);font-size:13.5px;font-weight:400;color:var(--text-secondary);cursor:pointer;transition:background .18s,color .18s;border:none;background:none;width:100%;text-align:left;position:relative;}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7;transition:opacity .18s}
+.nav-item:hover{background:var(--surface2);color:var(--text-primary)}
+.nav-item.active{background:var(--accent-glow);color:var(--accent3);font-weight:500}
+.nav-item.active svg{opacity:1;color:var(--accent3)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--accent2);border-radius:0 3px 3px 0}
+.nav-badge{margin-left:auto;font-size:10px;font-weight:600;background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:1rem}
+.user-card{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:var(--r-md);cursor:pointer;transition:background .18s}
+.user-card:hover{background:var(--surface2)}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0}
+.user-info strong{display:block;font-size:13px;font-weight:500;color:var(--text-primary)}
+.user-info span{font-size:11px;color:var(--text-muted)}
+.chev{margin-left:auto;color:var(--text-muted)}
+.chev svg{width:14px;height:14px}
+
+/* MAIN */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.topbar{height:60px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;border-bottom:1px solid var(--border);background:var(--bg);}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.menu-btn{display:none;width:36px;height:36px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary);flex-shrink:0}
+.menu-btn svg{width:16px;height:16px}
+.topbar-greeting{font-family:var(--font-d);font-size:1.1rem;font-weight:500;color:var(--text-primary)}
+.topbar-date{font-size:11px;color:var(--text-muted)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:0 12px;height:36px;width:190px;transition:border-color .18s,width .2s var(--ease);}
+.search-box:focus-within{border-color:rgba(124,58,237,.5);width:220px}
+.search-box svg{width:14px;height:14px;color:var(--text-muted);flex-shrink:0}
+.search-box input{background:none;border:none;outline:none;font-family:var(--font-ui);font-size:13px;color:var(--text-primary);width:100%}
+.search-box input::placeholder{color:var(--text-muted)}
+.icon-btn{width:36px;height:36px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary);transition:background .18s;position:relative;}
+.icon-btn svg{width:16px;height:16px}
+.icon-btn:hover{background:var(--surface2);color:var(--text-primary)}
+.notif-dot{position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--accent2);border:1.5px solid var(--bg)}
+
+/* PAGE */
+.page-content{flex:1;overflow-y:auto;padding:1.75rem 1.5rem 2rem;scrollbar-width:thin;scrollbar-color:var(--surface3) transparent}
+.page-content::-webkit-scrollbar{width:4px}
+.page-content::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:2px}
+.page{display:none;animation:fadeUp .28s var(--ease) both}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* DASHBOARD GRID */
+.dash-grid{display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start}
+
+/* ACCOUNT CARD */
+.account-card{border-radius:var(--r-xl);background:var(--surface);border:1px solid var(--border);padding:1.75rem;position:relative;overflow:hidden;}
+.account-card-art{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 80% at 85% 50%,rgba(124,58,237,.14) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 10% 10%,rgba(167,139,250,.06) 0%,transparent 60%);}
+.account-card-art-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(124,58,237,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,.04) 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse 100% 100% at 80% 50%,black,transparent);}
+.account-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.5rem;position:relative;z-index:1}
+.account-type{font-size:11px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:3px}
+.account-name{font-size:14px;font-weight:500;color:var(--text-primary)}
+.card-chip{width:32px;height:24px;border-radius:4px;background:linear-gradient(135deg,#c8a44a,#e8c66a);opacity:.8}
+.balance-section{position:relative;z-index:1;margin-bottom:1.5rem}
+.balance-label{font-size:11px;color:var(--text-muted);letter-spacing:.05em;margin-bottom:4px}
+.balance-amount{font-family:var(--font-d);font-size:2.8rem;font-weight:500;color:var(--text-primary);letter-spacing:-.02em;line-height:1}
+.balance-amount sup{font-size:1.2rem;vertical-align:top;margin-top:.4rem;display:inline-block;opacity:.7}
+.balance-change{display:inline-flex;align-items:center;gap:5px;font-size:12px;margin-top:.5rem;padding:3px 10px;border-radius:999px;background:var(--success-bg);color:var(--success)}
+.balance-change svg{width:12px;height:12px}
+.account-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;padding-top:1.25rem;border-top:1px solid var(--border);position:relative;z-index:1}
+.meta-label{font-size:11px;color:var(--text-muted);margin-bottom:3px;letter-spacing:.04em}
+.meta-value{font-size:13px;font-weight:500;color:var(--text-primary);letter-spacing:.07em}
+
+/* QUICK ACTIONS */
+.quick-actions{display:flex;gap:10px;margin:1.25rem 0;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.quick-actions::-webkit-scrollbar{display:none}
+.qa-btn{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 16px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--border);cursor:pointer;transition:background .18s,transform .15s;color:var(--text-secondary);}
+.qa-btn:hover{background:var(--surface2);border-color:var(--border2);color:var(--text-primary);transform:translateY(-2px)}
+.qa-btn:active{transform:translateY(0)}
+.qa-icon{width:36px;height:36px;border-radius:var(--r-md);background:var(--surface2);display:flex;align-items:center;justify-content:center;transition:background .18s}
+.qa-btn:hover .qa-icon{background:var(--accent-glow)}
+.qa-btn:hover .qa-icon svg{color:var(--accent3)}
+.qa-icon svg{width:16px;height:16px;color:var(--text-secondary);transition:color .18s}
+.qa-label{font-size:12px;font-weight:500}
+
+.section-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1rem}
+.section-title{font-family:var(--font-d);font-size:1.2rem;font-weight:500;color:var(--text-primary)}
+.section-link{font-size:12px;color:var(--accent3);cursor:pointer;background:none;border:none;font-family:var(--font-ui);padding:0}
+.section-link:hover{color:var(--accent2)}
+
+/* CHART */
+.spend-chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.25rem;overflow:hidden}
+.chart-legend{display:flex;gap:1.25rem;margin-bottom:1rem}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.chart-scroll{overflow-x:auto;scrollbar-width:none}
+.chart-scroll::-webkit-scrollbar{display:none}
+.bar-chart{display:block;overflow:visible}
+.bar-income{fill:rgba(124,58,237,.5);transition:fill .2s}
+.bar-spend{fill:rgba(167,139,250,.25);transition:fill .2s}
+.bar-group:hover .bar-income{fill:rgba(124,58,237,.85)}
+.bar-group:hover .bar-spend{fill:rgba(167,139,250,.5)}
+.chart-axis-label{font-family:'Outfit',sans-serif;font-size:10px;fill:#44445a}
+.chart-value-label{font-family:'Outfit',sans-serif;font-size:9px;fill:#7777aa;opacity:0;transition:opacity .18s}
+.bar-group:hover .chart-value-label{opacity:1}
+
+/* RIGHT COL */
+.right-col{display:flex;flex-direction:column;gap:1.25rem}
+.breakdown-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.25rem}
+.breakdown-list{display:flex;flex-direction:column;gap:10px;margin-top:1rem}
+.breakdown-item{display:flex;align-items:center;gap:12px}
+.breakdown-icon{width:34px;height:34px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.breakdown-icon svg{width:15px;height:15px}
+.breakdown-info{flex:1;min-width:0}
+.breakdown-name{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:3px}
+.breakdown-bar-wrap{height:3px;background:var(--surface3);border-radius:2px;overflow:hidden}
+.breakdown-bar{height:100%;border-radius:2px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.breakdown-amount{font-size:13px;font-weight:500;color:var(--text-primary);text-align:right;flex-shrink:0}
+.breakdown-pct{font-size:11px;color:var(--text-muted);text-align:right}
+.donut-wrap{display:flex;justify-content:center;margin:1rem 0 .5rem}
+.donut-svg{width:110px;height:110px}
+.txn-mini{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.25rem}
+.txn-mini-list{display:flex;flex-direction:column;margin-top:1rem}
+.txn-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;border-radius:var(--r-sm)}
+.txn-row:last-child{border-bottom:none}
+.txn-row:hover{background:var(--surface2)}
+.txn-icon{width:36px;height:36px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.txn-info{flex:1;min-width:0}
+.txn-name{font-size:13px;font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txn-date{font-size:11px;color:var(--text-muted)}
+.txn-amount{font-size:13px;font-weight:500;text-align:right;flex-shrink:0}
+.txn-amount.credit{color:var(--success)}
+
+/* TRANSACTIONS */
+.page-title{font-family:var(--font-d);font-size:1.6rem;font-weight:500;color:var(--text-primary)}
+.page-title-sub{font-size:12px;color:var(--text-muted);margin-top:2px;margin-bottom:1.25rem}
+.txn-summary-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem}
+.summary-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1rem 1.1rem}
+.summary-card-label{font-size:11px;color:var(--text-muted);letter-spacing:.04em;margin-bottom:4px}
+.summary-card-value{font-family:var(--font-d);font-size:1.4rem;font-weight:500;color:var(--text-primary)}
+.summary-card-change{font-size:11px;margin-top:3px}
+.summary-card-change.up{color:var(--success)}
+.summary-card-change.down{color:var(--danger)}
+.txn-controls{display:flex;gap:8px;margin-bottom:1.25rem;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.txn-controls::-webkit-scrollbar{display:none}
+.filter-btn{display:flex;align-items:center;padding:0 14px;height:36px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);font-family:var(--font-ui);font-size:13px;color:var(--text-secondary);cursor:pointer;transition:all .18s;white-space:nowrap;flex-shrink:0;}
+.filter-btn:hover{background:var(--surface2);color:var(--text-primary);border-color:var(--border2)}
+.filter-btn.active{background:var(--accent-glow);border-color:rgba(124,58,237,.4);color:var(--accent3)}
+.filter-select{height:36px;padding:0 30px 0 14px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);font-family:var(--font-ui);font-size:13px;color:var(--text-secondary);cursor:pointer;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237777aa' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;flex-shrink:0;}
+option{background:#111124}
+.txn-layout{display:grid;grid-template-columns:1fr 300px;gap:1.25rem;align-items:start}
+.txn-list-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.txn-search{display:flex;align-items:center;gap:10px;padding:1rem 1.25rem;border-bottom:1px solid var(--border);}
+.txn-search-wrap{position:relative;flex:1}
+.txn-search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none}
+.txn-search-icon svg{width:14px;height:14px}
+.txn-search-wrap input{width:100%;height:36px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-md);padding:0 12px 0 36px;font-family:var(--font-ui);font-size:13px;color:var(--text-primary);outline:none;transition:border-color .18s;}
+.txn-search-wrap input::placeholder{color:var(--text-muted)}
+.txn-search-wrap input:focus{border-color:rgba(124,58,237,.5)}
+.export-btn{display:flex;align-items:center;gap:7px;padding:0 14px;height:36px;border-radius:var(--r-md);background:transparent;border:1px solid var(--border);font-family:var(--font-ui);font-size:13px;color:var(--text-secondary);cursor:pointer;transition:all .18s;white-space:nowrap;flex-shrink:0;}
+.export-btn svg{width:14px;height:14px}
+.export-btn:hover{background:var(--surface2);color:var(--text-primary);border-color:var(--border2)}
+.txn-group-label{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);padding:10px 1.25rem 8px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;}
+.txn-group-total{font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text-secondary)}
+.txn-full-row{display:flex;align-items:center;gap:14px;padding:13px 1.25rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;}
+.txn-full-row:last-child{border-bottom:none}
+.txn-full-row:hover{background:var(--surface2)}
+.txn-full-row.selected{background:var(--accent-glow);border-left:3px solid var(--accent2);padding-left:calc(1.25rem - 3px)}
+.txn-full-icon{width:40px;height:40px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.txn-full-info{flex:1;min-width:0}
+.txn-full-name{font-size:13.5px;font-weight:500;color:var(--text-primary);margin-bottom:2px}
+.txn-full-meta{display:flex;align-items:center;gap:8px}
+.txn-full-cat{font-size:11px;color:var(--text-muted)}
+.txn-full-badge{font-size:10px;font-weight:500;padding:1px 8px;border-radius:999px}
+.badge-complete{background:var(--success-bg);color:var(--success)}
+.badge-pending{background:var(--warning-bg);color:var(--warning)}
+.badge-refund{background:rgba(56,189,248,.1);color:var(--info)}
+.txn-full-right{text-align:right;flex-shrink:0}
+.txn-full-amount{font-size:14px;font-weight:500;margin-bottom:2px}
+.txn-full-time{font-size:11px;color:var(--text-muted)}
+
+/* DESKTOP DETAIL PANEL */
+.detail-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;position:sticky;top:0}
+.detail-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1.5rem;text-align:center;gap:12px;color:var(--text-muted)}
+.detail-empty svg{width:32px;height:32px;opacity:.3}
+.detail-empty p{font-size:13px;line-height:1.6}
+.detail-header{padding:1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px}
+.detail-icon{width:48px;height:48px;border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.detail-merchant{font-size:15px;font-weight:500;color:var(--text-primary)}
+.detail-category{font-size:12px;color:var(--text-muted);margin-top:2px}
+.detail-amount-section{padding:1.25rem;text-align:center;border-bottom:1px solid var(--border);background:var(--panel)}
+.detail-amount-label{font-size:11px;color:var(--text-muted);letter-spacing:.05em;margin-bottom:4px}
+.detail-amount-value{font-family:var(--font-d);font-size:2.2rem;font-weight:500}
+.detail-rows{padding:1.25rem}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.detail-row:last-child{border-bottom:none}
+.detail-row-label{color:var(--text-muted)}
+.detail-row-value{color:var(--text-primary);font-weight:500;text-align:right}
+.detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 1.25rem 1.25rem}
+.detail-action-btn{height:36px;border-radius:var(--r-md);border:1px solid var(--border);background:transparent;font-family:var(--font-ui);font-size:12.5px;color:var(--text-secondary);cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.detail-action-btn svg{width:13px;height:13px}
+.detail-action-btn:hover{background:var(--surface2);color:var(--text-primary);border-color:var(--border2)}
+.detail-action-btn.primary-action{background:var(--accent-glow);border-color:rgba(124,58,237,.35);color:var(--accent3)}
+.detail-action-btn.primary-action:hover{background:rgba(124,58,237,.25)}
+
+/* BOTTOM SHEET */
+.bs-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;opacity:0;transition:opacity .25s var(--ease)}
+.bs-overlay.open{opacity:1}
+.bottom-sheet{position:fixed;bottom:0;left:0;right:0;z-index:70;background:var(--panel);border-top:1px solid var(--border2);border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .3s var(--ease);max-height:88vh;overflow-y:auto;}
+.bottom-sheet.open{transform:translateY(0)}
+.bs-handle{width:40px;height:4px;background:var(--surface3);border-radius:2px;margin:12px auto 0}
+
+/* BOTTOM NAV */
+.bottom-nav{display:none;height:var(--bottom-nav-h);background:var(--panel);border-top:1px solid var(--border);position:fixed;bottom:0;left:0;right:0;z-index:30;padding-bottom:env(safe-area-inset-bottom);}
+.bottom-nav-inner{display:flex;height:100%;align-items:center;justify-content:space-around;padding:0 .5rem}
+.bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;cursor:pointer;border:none;background:none;color:var(--text-muted);transition:color .18s;position:relative}
+.bn-item svg{width:20px;height:20px}
+.bn-item span{font-size:10px;font-weight:500}
+.bn-item.active{color:var(--accent3)}
+.bn-item.active::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:2px;background:var(--accent2);border-radius:0 0 2px 2px}
+.bn-badge{position:absolute;top:4px;right:calc(50% - 18px);font-size:9px;font-weight:600;background:var(--accent);color:#fff;border-radius:999px;padding:0 5px;line-height:16px;height:16px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--bottom-nav-h) + 1rem);right:1rem;z-index:999;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r-lg);padding:12px 18px 12px 14px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-primary);pointer-events:none;display:none;}
+.toast.show{display:flex;animation:toastIn .3s var(--ease) both}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.toast-icon{width:28px;height:28px;border-radius:var(--r-sm);background:var(--success-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.toast-icon svg{width:14px;height:14px;color:var(--success)}
+.animate-in{animation:fadeUp .35s var(--ease) both}
+.d1{animation-delay:.05s}.d2{animation-delay:.1s}.d3{animation-delay:.15s}.d4{animation-delay:.2s}
+
+/* ── RESPONSIVE ─────────────────────────────── */
+@media (max-width:900px){
+  .dash-grid{grid-template-columns:1fr}
+  .txn-layout{grid-template-columns:1fr}
+  .detail-panel{display:none}
+}
+@media (max-width:768px){
+  .sidebar{position:fixed;top:0;left:0;bottom:0;z-index:50;transform:translateX(-100%)}
+  .sidebar-overlay{display:block}
+  .sidebar.open{transform:translateX(0)}
+  .menu-btn{display:flex}
+  .search-box{display:none}
+  .bottom-nav{display:block}
+  .page-content{padding:1.25rem 1rem calc(var(--bottom-nav-h) + 1.5rem)}
+  .topbar{padding:0 1rem;height:54px}
+  .balance-amount{font-size:2.2rem}
+  .txn-summary-strip{grid-template-columns:1fr 1fr}
+  .summary-card:last-child{grid-column:1/-1}
+  .account-meta{grid-template-columns:1fr 1fr}
+  .toast{bottom:calc(var(--bottom-nav-h) + .75rem);right:.75rem;left:.75rem}
+  .txn-full-row{padding:12px 1rem;gap:12px}
+  .txn-full-icon{width:36px;height:36px;font-size:16px}
+  .txn-group-label{padding:9px 1rem 7px}
+  .txn-search{padding:.875rem 1rem}
+}
+@media (max-width:480px){
+  .balance-amount{font-size:1.9rem}
+  .section-title{font-size:1.1rem}
+  .account-card{padding:1.25rem}
+  .page-title{font-size:1.35rem}
+  .filter-btn,.filter-select{font-size:12px;height:34px;padding:0 11px}
+  .topbar-date{display:none}
+  .txn-summary-strip{grid-template-columns:1fr 1fr}
+  .summary-card:last-child{grid-column:1/-1}
+}
+@media (min-width:769px){
+  .bs-overlay,.bottom-sheet{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 18 18" fill="none" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 1.5L3 4.5V9c0 4 2.7 7.2 6 8.5 3.3-1.3 6-4.5 6-8.5V4.5L9 1.5z" fill="rgba(255,255,255,.15)"/><path d="M6.5 9l2 2 3-3"/></svg></div>
+      <div class="brand-text"><strong>bu banking</strong><span>Simple. Secure. Yours.</span></div>
+    </div>
+    <p class="nav-label">Menu</p>
+    <nav class="nav">
+      <button class="nav-item active" onclick="switchPage('dashboard',this);closeSidebar()" aria-current="page">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5"/></svg>Dashboard
+      </button>
+      <button class="nav-item" onclick="switchPage('transactions',this);closeSidebar()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h12M2 8h8M2 11h5"/><path d="M11.5 9l2.5 2.5-2.5 2.5"/><path d="M14 11.5H9"/></svg>Transactions<span class="nav-badge">3</span>
+      </button>
+      <button class="nav-item" onclick="toast('Cards coming soon');closeSidebar()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="14" height="10" rx="1.5"/><path d="M1 7h14M4 11h2"/></svg>Cards
+      </button>
+      <button class="nav-item" onclick="toast('Savings coming soon');closeSidebar()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8c0 3-2.2 5.5-5 5.5S3 11 3 8c0-1.5.6-3 2-4l1-.8"/><path d="M8 2.5c1.4 0 2.7.5 3.7 1.4"/><path d="M8 5v3l2 1.5"/></svg>Savings
+      </button>
+      <button class="nav-item" onclick="toast('Analytics coming soon');closeSidebar()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13L6 8l3 3 4-6"/></svg>Analytics
+      </button>
+    </nav>
+    <p class="nav-label" style="margin-top:.5rem">Support</p>
+    <nav class="nav">
+      <button class="nav-item" onclick="toast('Settings');closeSidebar()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2"/><path d="M8 1.5v1M8 13.5v1M1.5 8h1M13.5 8h1M3.2 3.2l.7.7M12.1 12.1l.7.7M12.8 3.2l-.7.7M3.9 12.1l-.7.7"/></svg>Settings
+      </button>
+      <button class="nav-item" onclick="toast('Help centre');closeSidebar()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M6.3 6a2 2 0 013.4 1.5c0 1.3-2 2-2 3"/><path d="M8 12.5v.5"/></svg>Help centre
+      </button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-card" onclick="toast('Profile coming soon')">
+        <div class="avatar">TJ</div>
+        <div class="user-info"><strong>Tee J.</strong><span>Personal</span></div>
+        <div class="chev"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M5 3l4 4-4 4"/></svg></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar" role="banner">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="openSidebar()" aria-label="Open menu">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+        </button>
+        <div>
+          <div class="topbar-greeting" id="topbar-greeting">Good evening, Tee</div>
+          <div class="topbar-date" id="topbar-date"></div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box" role="search">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l3 3"/></svg>
+          <input type="text" placeholder="Search…" aria-label="Search"/>
+        </div>
+        <div class="icon-btn" tabindex="0" aria-label="Notifications" onclick="toast('3 new notifications')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5a4.5 4.5 0 014.5 4.5c0 2.5.8 4 1.5 5H2c.7-1 1.5-2.5 1.5-5A4.5 4.5 0 018 1.5z"/><path d="M6.5 13.5a1.5 1.5 0 003 0"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-content" role="main">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="dash-grid">
+          <div>
+            <div class="account-card animate-in d1">
+              <div class="account-card-art"></div><div class="account-card-art-grid"></div>
+              <div class="account-header">
+                <div><div class="account-type">Current Account</div><div class="account-name">Personal · bu banking</div></div>
+                <div class="card-chip"></div>
+              </div>
+              <div class="balance-section">
+                <div class="balance-label">Available balance</div>
+                <div class="balance-amount"><sup>£</sup>12,840<span style="font-size:1.5rem;opacity:.5">.50</span></div>
+                <div class="balance-change"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 9V3M3 6l3-3 3 3"/></svg>+£348.20 this month</div>
+              </div>
+              <div class="account-meta">
+                <div><div class="meta-label">Card number</div><div class="meta-value">•••• 4821</div></div>
+                <div><div class="meta-label">Sort code</div><div class="meta-value">20–18–94</div></div>
+                <div><div class="meta-label">Account no.</div><div class="meta-value">••••3317</div></div>
+              </div>
+            </div>
+            <div class="quick-actions animate-in d2">
+              <button class="qa-btn" onclick="toast('Send money')"><div class="qa-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h10M8 4l4 4-4 4"/></svg></div><span class="qa-label">Send</span></button>
+              <button class="qa-btn" onclick="toast('Request money')"><div class="qa-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8H4M8 4L4 8l4 4"/></svg></div><span class="qa-label">Request</span></button>
+              <button class="qa-btn" onclick="toast('Pay someone')"><div class="qa-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="14" height="10" rx="1.5"/><path d="M1 7h14M4 11h2"/></svg></div><span class="qa-label">Pay</span></button>
+              <button class="qa-btn" onclick="toast('Top up')"><div class="qa-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v12M4 6l4-4 4 4"/></svg></div><span class="qa-label">Top up</span></button>
+              <button class="qa-btn" onclick="toast('More')"><div class="qa-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="8" r="1"/><circle cx="8" cy="8" r="1"/><circle cx="12" cy="8" r="1"/></svg></div><span class="qa-label">More</span></button>
+            </div>
+            <div class="animate-in d3">
+              <div class="section-header"><span class="section-title">Monthly overview</span><button class="section-link" onclick="switchPage('transactions',document.querySelectorAll('.nav-item')[1])">See all →</button></div>
+              <div class="spend-chart-wrap">
+                <div class="chart-legend">
+                  <div class="legend-item"><div class="legend-dot" style="background:rgba(124,58,237,.8)"></div>Income</div>
+                  <div class="legend-item"><div class="legend-dot" style="background:rgba(167,139,250,.4)"></div>Spending</div>
+                </div>
+                <div class="chart-scroll">
+                  <svg class="bar-chart" viewBox="0 0 560 140" style="min-width:320px;width:100%">
+                    <line x1="0" y1="20" x2="560" y2="20" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+                    <line x1="0" y1="60" x2="560" y2="60" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+                    <line x1="0" y1="100" x2="560" y2="100" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+                    <text class="chart-axis-label" x="0" y="22">£5k</text><text class="chart-axis-label" x="0" y="62">£3k</text><text class="chart-axis-label" x="0" y="102">£1k</text>
+                    <g class="bar-group" transform="translate(40,0)"><rect class="bar-income" x="0" y="28" width="28" height="82" rx="4"/><rect class="bar-spend" x="32" y="52" width="28" height="58" rx="4"/><text class="chart-value-label" x="14" y="24" text-anchor="middle">£4.1k</text><text class="chart-value-label" x="46" y="48" text-anchor="middle">£2.9k</text><text class="chart-axis-label" x="30" y="130" text-anchor="middle">Oct</text></g>
+                    <g class="bar-group" transform="translate(130,0)"><rect class="bar-income" x="0" y="22" width="28" height="88" rx="4"/><rect class="bar-spend" x="32" y="68" width="28" height="42" rx="4"/><text class="chart-value-label" x="14" y="18" text-anchor="middle">£4.4k</text><text class="chart-value-label" x="46" y="64" text-anchor="middle">£2.1k</text><text class="chart-axis-label" x="30" y="130" text-anchor="middle">Nov</text></g>
+                    <g class="bar-group" transform="translate(220,0)"><rect class="bar-income" x="0" y="18" width="28" height="92" rx="4"/><rect class="bar-spend" x="32" y="36" width="28" height="74" rx="4"/><text class="chart-value-label" x="14" y="14" text-anchor="middle">£4.6k</text><text class="chart-value-label" x="46" y="32" text-anchor="middle">£3.7k</text><text class="chart-axis-label" x="30" y="130" text-anchor="middle">Dec</text></g>
+                    <g class="bar-group" transform="translate(310,0)"><rect class="bar-income" x="0" y="30" width="28" height="80" rx="4"/><rect class="bar-spend" x="32" y="64" width="28" height="46" rx="4"/><text class="chart-value-label" x="14" y="26" text-anchor="middle">£4.0k</text><text class="chart-value-label" x="46" y="60" text-anchor="middle">£2.3k</text><text class="chart-axis-label" x="30" y="130" text-anchor="middle">Jan</text></g>
+                    <g class="bar-group" transform="translate(400,0)"><rect class="bar-income" x="0" y="24" width="28" height="86" rx="4"/><rect class="bar-spend" x="32" y="60" width="28" height="50" rx="4"/><text class="chart-value-label" x="14" y="20" text-anchor="middle">£4.3k</text><text class="chart-value-label" x="46" y="56" text-anchor="middle">£2.5k</text><text class="chart-axis-label" x="30" y="130" text-anchor="middle">Feb</text></g>
+                    <g class="bar-group" transform="translate(490,0)"><rect class="bar-income" x="0" y="26" width="28" height="84" rx="4" style="fill:rgba(124,58,237,.9)"/><rect class="bar-spend" x="32" y="56" width="28" height="54" rx="4" style="fill:rgba(167,139,250,.5)"/><text class="chart-value-label" x="14" y="22" text-anchor="middle">£4.2k</text><text class="chart-value-label" x="46" y="52" text-anchor="middle">£2.7k</text><text class="chart-axis-label" x="30" y="130" text-anchor="middle" style="fill:#a78bfa;font-weight:600">Mar</text></g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="right-col">
+            <div class="breakdown-card animate-in d2">
+              <div class="section-header" style="margin-bottom:.5rem"><span class="section-title">Spending breakdown</span><button class="section-link">Mar</button></div>
+              <p style="font-size:12px;color:var(--text-muted)">Total spent: £2,718.40</p>
+              <div class="donut-wrap">
+                <svg class="donut-svg" viewBox="0 0 110 110" fill="none">
+                  <circle cx="55" cy="55" r="38" stroke="#1d1d3a" stroke-width="18" fill="none"/>
+                  <circle cx="55" cy="55" r="38" stroke="#7c3aed" stroke-width="18" fill="none" stroke-dasharray="76.4 162.36" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+                  <circle cx="55" cy="55" r="38" stroke="#a78bfa" stroke-width="18" fill="none" stroke-dasharray="52.5 186.26" stroke-dashoffset="-76.4" transform="rotate(-90 55 55)"/>
+                  <circle cx="55" cy="55" r="38" stroke="#6d28d9" stroke-width="18" fill="none" stroke-dasharray="43.0 195.76" stroke-dashoffset="-128.9" transform="rotate(-90 55 55)"/>
+                  <circle cx="55" cy="55" r="38" stroke="#c4b5fd" stroke-width="18" fill="none" stroke-dasharray="33.4 205.36" stroke-dashoffset="-171.9" transform="rotate(-90 55 55)"/>
+                  <circle cx="55" cy="55" r="38" stroke="#2d2d55" stroke-width="18" fill="none" stroke-dasharray="33.4 205.36" stroke-dashoffset="-205.3" transform="rotate(-90 55 55)"/>
+                  <text x="55" y="51" text-anchor="middle" fill="#eeeeff" font-family="'Cormorant Garamond',serif" font-size="13" font-weight="500">£2,718</text>
+                  <text x="55" y="63" text-anchor="middle" fill="#44445a" font-family="'Outfit',sans-serif" font-size="8">this month</text>
+                </svg>
+              </div>
+              <div class="breakdown-list">
+                <div class="breakdown-item"><div class="breakdown-icon" style="background:rgba(124,58,237,.15)"><svg viewBox="0 0 16 16" fill="none" stroke="#a78bfa" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13V8.5L8 3l6 5.5V13"/><path d="M6 13v-4h4v4"/></svg></div><div class="breakdown-info"><div class="breakdown-name">Housing</div><div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:72%;background:#7c3aed"></div></div></div><div><div class="breakdown-amount">£870</div><div class="breakdown-pct">32%</div></div></div>
+                <div class="breakdown-item"><div class="breakdown-icon" style="background:rgba(167,139,250,.1)"><svg viewBox="0 0 16 16" fill="none" stroke="#c4b5fd" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v7a1 1 0 01-1 1H3a1 1 0 01-1-1V6z"/><path d="M2 6l1.5-3h9L14 6"/></svg></div><div class="breakdown-info"><div class="breakdown-name">Food & dining</div><div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:50%;background:#a78bfa"></div></div></div><div><div class="breakdown-amount">£598</div><div class="breakdown-pct">22%</div></div></div>
+                <div class="breakdown-item"><div class="breakdown-icon" style="background:rgba(109,40,217,.12)"><svg viewBox="0 0 16 16" fill="none" stroke="#8b5cf6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"/><circle cx="11" cy="12" r="1.5"/><path d="M1 2h2l2 7h6l2-5H5"/></svg></div><div class="breakdown-info"><div class="breakdown-name">Transport</div><div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:40%;background:#6d28d9"></div></div></div><div><div class="breakdown-amount">£489</div><div class="breakdown-pct">18%</div></div></div>
+                <div class="breakdown-item"><div class="breakdown-icon" style="background:rgba(196,181,253,.08)"><svg viewBox="0 0 16 16" fill="none" stroke="#c4b5fd" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1l2 4 5 .5-3.5 3.5 1 5L8 12l-4.5 2 1-5L1 5.5 6 5z"/></svg></div><div class="breakdown-info"><div class="breakdown-name">Entertainment</div><div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:31%;background:#c4b5fd"></div></div></div><div><div class="breakdown-amount">£381</div><div class="breakdown-pct">14%</div></div></div>
+              </div>
+            </div>
+            <div class="txn-mini animate-in d3">
+              <div class="section-header"><span class="section-title">Recent</span><button class="section-link" onclick="switchPage('transactions',document.querySelectorAll('.nav-item')[1])">View all →</button></div>
+              <div class="txn-mini-list">
+                <div class="txn-row"><div class="txn-icon">🛒</div><div class="txn-info"><div class="txn-name">Tesco Superstore</div><div class="txn-date">Today, 11:42</div></div><div class="txn-amount">−£64.20</div></div>
+                <div class="txn-row"><div class="txn-icon">🎵</div><div class="txn-info"><div class="txn-name">Spotify Premium</div><div class="txn-date">Today, 09:00</div></div><div class="txn-amount">−£10.99</div></div>
+                <div class="txn-row"><div class="txn-icon">💸</div><div class="txn-info"><div class="txn-name">Salary — ACME Ltd</div><div class="txn-date">Yesterday</div></div><div class="txn-amount credit">+£3,200.00</div></div>
+                <div class="txn-row"><div class="txn-icon">🚇</div><div class="txn-info"><div class="txn-name">TfL Contactless</div><div class="txn-date">Yesterday</div></div><div class="txn-amount">−£4.80</div></div>
+                <div class="txn-row"><div class="txn-icon">☕</div><div class="txn-info"><div class="txn-name">Pret A Manger</div><div class="txn-date">25 Mar</div></div><div class="txn-amount">−£5.60</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSACTIONS -->
+      <div class="page" id="page-transactions">
+        <div class="page-title">Transactions</div>
+        <div class="page-title-sub">All activity · March 2026</div>
+        <div class="txn-summary-strip animate-in d1">
+          <div class="summary-card"><div class="summary-card-label">Money in</div><div class="summary-card-value" style="color:var(--success)">£4,218</div><div class="summary-card-change up">↑ 4.2% vs last month</div></div>
+          <div class="summary-card"><div class="summary-card-label">Money out</div><div class="summary-card-value">£2,718</div><div class="summary-card-change down">↑ 8.1% vs last month</div></div>
+          <div class="summary-card"><div class="summary-card-label">Net this month</div><div class="summary-card-value" style="color:var(--success)">+£1,500</div><div class="summary-card-change up">↑ £120 vs target</div></div>
+        </div>
+        <div class="txn-controls animate-in d2">
+          <button class="filter-btn active" onclick="filterType(this,'all')">All</button>
+          <button class="filter-btn" onclick="filterType(this,'credit')">Money in</button>
+          <button class="filter-btn" onclick="filterType(this,'debit')">Money out</button>
+          <button class="filter-btn" onclick="filterType(this,'pending')">Pending</button>
+          <select class="filter-select" aria-label="Category" onchange="filterCat(this.value)">
+            <option value="all">All categories</option>
+            <option value="Food">Food & dining</option>
+            <option value="Income">Income</option>
+            <option value="Transport">Transport</option>
+            <option value="Subscriptions">Subscriptions</option>
+            <option value="Entertainment">Entertainment</option>
+          </select>
+        </div>
+        <div class="txn-layout animate-in d3">
+          <div class="txn-list-wrap">
+            <div class="txn-search">
+              <div class="txn-search-wrap">
+                <div class="txn-search-icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l3 3"/></svg></div>
+                <input type="text" placeholder="Search transactions…" oninput="searchTxns(this.value)"/>
+              </div>
+              <button class="export-btn" onclick="toast('Exporting CSV…')"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h10M8 3v8M5 8l3 3 3-3"/></svg>Export</button>
+            </div>
+            <div id="txn-list">
+              <div class="txn-group">
+                <div class="txn-group-label">Today — 27 March<span class="txn-group-total" style="color:var(--danger)">−£75.19</span></div>
+                <div class="txn-full-row" onclick="openDetail(this,'Tesco Superstore','🛒','Food & dining','−£64.20','debit','complete','11:42 AM','27 Mar 2026','Card payment','Tesco Extra, High St','GBP')" tabindex="0" data-cat="Food" data-type="debit" data-name="tesco superstore"><div class="txn-full-icon" style="background:rgba(16,185,129,.1)">🛒</div><div class="txn-full-info"><div class="txn-full-name">Tesco Superstore</div><div class="txn-full-meta"><span class="txn-full-cat">Food & dining</span><span class="txn-full-badge badge-complete">Completed</span></div></div><div class="txn-full-right"><div class="txn-full-amount" style="color:var(--text-primary)">−£64.20</div><div class="txn-full-time">11:42</div></div></div>
+                <div class="txn-full-row" onclick="openDetail(this,'Spotify Premium','🎵','Subscriptions','−£10.99','debit','complete','09:00 AM','27 Mar 2026','Direct debit','Spotify AB','GBP')" tabindex="0" data-cat="Subscriptions" data-type="debit" data-name="spotify premium"><div class="txn-full-icon" style="background:rgba(16,185,129,.08)">🎵</div><div class="txn-full-info"><div class="txn-full-name">Spotify Premium</div><div class="txn-full-meta"><span class="txn-full-cat">Subscriptions</span><span class="txn-full-badge badge-complete">Completed</span></div></div><div class="txn-full-right"><div class="txn-full-amount" style="color:var(--text-primary)">−£10.99</div><div class="txn-full-time">09:00</div></div></div>
+              </div>
+              <div class="txn-group">
+                <div class="txn-group-label">Yesterday — 26 March<span class="txn-group-total" style="color:var(--success)">+£3,193.80</span></div>
+                <div class="txn-full-row" onclick="openDetail(this,'Salary — ACME Ltd','💸','Income','+£3,200.00','credit','complete','08:00 AM','26 Mar 2026','BACS transfer','ACME Ltd, London','GBP')" tabindex="0" data-cat="Income" data-type="credit" data-name="salary acme"><div class="txn-full-icon" style="background:rgba(124,58,237,.15)">💸</div><div class="txn-full-info"><div class="txn-full-name">Salary — ACME Ltd</div><div class="txn-full-meta"><span class="txn-full-cat">Income</span><span class="txn-full-badge badge-complete">Completed</span></div></div><div class="txn-full-right"><div class="txn-full-amount credit">+£3,200.00</div><div class="txn-full-time">08:00</div></div></div>
+                <div class="txn-full-row" onclick="openDetail(this,'TfL Contactless','🚇','Transport','−£4.80','debit','complete','08:34 AM','26 Mar 2026','Contactless','Transport for London','GBP')" tabindex="0" data-cat="Transport" data-type="debit" data-name="tfl"><div class="txn-full-icon" style="background:rgba(56,189,248,.08)">🚇</div><div class="txn-full-info"><div class="txn-full-name">TfL Contactless</div><div class="txn-full-meta"><span class="txn-full-cat">Transport</span><span class="txn-full-badge badge-complete">Completed</span></div></div><div class="txn-full-right"><div class="txn-full-amount" style="color:var(--text-primary)">−£4.80</div><div class="txn-full-time">08:34</div></div></div>
+                <div class="txn-full-row" onclick="openDetail(this,'Amazon Prime Video','📺','Subscriptions','−£1.40','debit','pending','22:10 PM','26 Mar 2026','Card payment','Amazon EU SARL','GBP')" tabindex="0" data-cat="Subscriptions" data-type="debit" data-name="amazon prime"><div class="txn-full-icon" style="background:rgba(245,158,11,.08)">📺</div><div class="txn-full-info"><div class="txn-full-name">Amazon Prime Video</div><div class="txn-full-meta"><span class="txn-full-cat">Subscriptions</span><span class="txn-full-badge badge-pending">Pending</span></div></div><div class="txn-full-right"><div class="txn-full-amount" style="color:var(--warning)">−£1.40</div><div class="txn-full-time">22:10</div></div></div>
+              </div>
+              <div class="txn-group">
+                <div class="txn-group-label">25 March<span class="txn-group-total" style="color:var(--danger)">−£87.60</span></div>
+                <div class="txn-full-row" onclick="openDetail(this,'Pret A Manger','☕','Food & dining','−£5.60','debit','complete','08:12 AM','25 Mar 2026','Contactless','Pret A Manger','GBP')" tabindex="0" data-cat="Food" data-type="debit" data-name="pret"><div class="txn-full-icon" style="background:rgba(167,139,250,.08)">☕</div><div class="txn-full-info"><div class="txn-full-name">Pret A Manger</div><div class="txn-full-meta"><span class="txn-full-cat">Food & dining</span><span class="txn-full-badge badge-complete">Completed</span></div></div><div class="txn-full-right"><div class="txn-full-amount" style="color:var(--text-primary)">−£5.60</div><div class="txn-full-time">08:12</div></div></div>
+                <div class="txn-full-row" onclick="openDetail(this,'Netflix','🎬','Entertainment','−£17.99','debit','complete','00:00 AM','25 Mar 2026','Direct debit','Netflix International','GBP')" tabindex="0" data-cat="Entertainment" data-type="debit" data-name="netflix"><div class="txn-full-icon" style="background:rgba(244,63,94,.08)">🎬</div><div class="txn-full-info"><div class="txn-full-name">Netflix</div><div class="txn-full-meta"><span class="txn-full-cat">Entertainment</span><span class="txn-full-badge badge-complete">Completed</span></div></div><div class="txn-full-right"><div class="txn-full-amount" style="color:var(--text-primary)">−£17.99</div><div class="txn-full-time">00:00</div></div></div>
+                <div class="txn-full-row" onclick="openDetail(this,'Zara Online','👗','Shopping','−£64.01','debit','refund','14:55 PM','25 Mar 2026','Card payment','Zara UK Ltd','GBP')" tabindex="0" data-cat="Entertainment" data-type="debit" data-name="zara"><div class="txn-full-icon" style="background:rgba(56,189,248,.06)">👗</div><div class="txn-full-info"><div class="txn-full-name">Zara Online</div><div class="txn-full-meta"><span class="txn-full-cat">Shopping</span><span class="txn-full-badge badge-refund">Refund pending</span></div></div><div class="txn-full-right"><div class="txn-full-amount" style="color:var(--info)">−£64.01</div><div class="txn-full-time">14:55</div></div></div>
+              </div>
+              <div id="no-results" style="display:none;padding:2.5rem;text-align:center;color:var(--text-muted);font-size:13px">No transactions match your search.</div>
+            </div>
+          </div>
+
+          <!-- Desktop detail panel -->
+          <div class="detail-panel" id="detail-panel-desktop">
+            <div class="detail-empty" id="detail-empty-d"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><rect x="4" y="6" width="24" height="22" rx="2"/><path d="M4 12h24M10 18h4M10 22h8"/></svg><p>Select a transaction to see its full details</p></div>
+            <div id="detail-content-d" style="display:none">
+              <div class="detail-header"><div class="detail-icon" id="d-icon" style="background:rgba(124,58,237,.15)"></div><div><div class="detail-merchant" id="d-merchant"></div><div class="detail-category" id="d-cat"></div></div></div>
+              <div class="detail-amount-section"><div class="detail-amount-label">Amount</div><div class="detail-amount-value" id="d-amount"></div></div>
+              <div class="detail-rows">
+                <div class="detail-row"><span class="detail-row-label">Date</span><span class="detail-row-value" id="d-date"></span></div>
+                <div class="detail-row"><span class="detail-row-label">Time</span><span class="detail-row-value" id="d-time"></span></div>
+                <div class="detail-row"><span class="detail-row-label">Status</span><span class="detail-row-value" id="d-status"></span></div>
+                <div class="detail-row"><span class="detail-row-label">Type</span><span class="detail-row-value" id="d-type"></span></div>
+                <div class="detail-row"><span class="detail-row-label">Merchant</span><span class="detail-row-value" id="d-merch2"></span></div>
+                <div class="detail-row"><span class="detail-row-label">Reference</span><span class="detail-row-value" style="font-size:11px;color:var(--text-muted)" id="d-ref"></span></div>
+              </div>
+              <div class="detail-actions">
+                <button class="detail-action-btn" onclick="toast('Dispute raised')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="7" cy="7" r="5.5"/><path d="M7 4.5v3M7 9v.5"/></svg>Dispute</button>
+                <button class="detail-action-btn" onclick="toast('Downloading receipt…')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 11h10M7 2v7M4.5 7l2.5 2.5L9.5 7"/></svg>Receipt</button>
+                <button class="detail-action-btn primary-action" onclick="toast('Category updated')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 7h10M7 2l5 5-5 5"/></svg>Categorise</button>
+                <button class="detail-action-btn" onclick="toast('Note saved')"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="2" y="2" width="10" height="10" rx="1.5"/><path d="M4.5 5h5M4.5 7h3"/></svg>Add note</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <div class="bottom-nav-inner">
+    <button class="bn-item active" id="bn-dashboard" onclick="switchPage('dashboard',null);setBn(this)" aria-label="Dashboard"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg><span>Home</span></button>
+    <button class="bn-item" id="bn-transactions" onclick="switchPage('transactions',null);setBn(this)" aria-label="Transactions"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h14M3 10h10M3 14h6"/><path d="M14.5 12l3 3-3 3"/><path d="M17.5 15H12"/></svg><span>Txns</span><div class="bn-badge">3</div></button>
+    <button class="bn-item" onclick="toast('Cards coming soon')" aria-label="Cards"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="16" height="12" rx="2"/><path d="M2 9h16M5 13h3"/></svg><span>Cards</span></button>
+    <button class="bn-item" onclick="toast('Analytics coming soon')" aria-label="Analytics"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17L7 11l4 3 5-8"/></svg><span>Analytics</span></button>
+    <button class="bn-item" onclick="toast('Profile coming soon')" aria-label="Profile"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3.5"/><path d="M3 18c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg><span>Profile</span></button>
+  </div>
+</nav>
+
+<!-- BOTTOM SHEET (mobile) -->
+<div class="bs-overlay" id="bs-overlay" onclick="closeBS()"></div>
+<div class="bottom-sheet" id="bottom-sheet">
+  <div class="bs-handle"></div>
+  <div class="detail-header" style="padding:1.25rem 1.25rem 1rem"><div class="detail-icon" id="bs-icon" style="background:rgba(124,58,237,.15)"></div><div><div class="detail-merchant" id="bs-merchant"></div><div class="detail-category" id="bs-cat"></div></div></div>
+  <div class="detail-amount-section"><div class="detail-amount-label">Amount</div><div class="detail-amount-value" id="bs-amount"></div></div>
+  <div class="detail-rows">
+    <div class="detail-row"><span class="detail-row-label">Date</span><span class="detail-row-value" id="bs-date"></span></div>
+    <div class="detail-row"><span class="detail-row-label">Time</span><span class="detail-row-value" id="bs-time"></span></div>
+    <div class="detail-row"><span class="detail-row-label">Status</span><span class="detail-row-value" id="bs-status"></span></div>
+    <div class="detail-row"><span class="detail-row-label">Type</span><span class="detail-row-value" id="bs-type"></span></div>
+    <div class="detail-row"><span class="detail-row-label">Merchant</span><span class="detail-row-value" id="bs-merch2"></span></div>
+    <div class="detail-row"><span class="detail-row-label">Reference</span><span class="detail-row-value" style="font-size:11px;color:var(--text-muted)" id="bs-ref"></span></div>
+  </div>
+  <div class="detail-actions" style="padding:0 1.25rem 2.5rem">
+    <button class="detail-action-btn" onclick="toast('Dispute raised');closeBS()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="7" cy="7" r="5.5"/><path d="M7 4.5v3M7 9v.5"/></svg>Dispute</button>
+    <button class="detail-action-btn" onclick="toast('Downloading receipt…');closeBS()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 11h10M7 2v7M4.5 7l2.5 2.5L9.5 7"/></svg>Receipt</button>
+    <button class="detail-action-btn primary-action" onclick="toast('Category updated');closeBS()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 7h10M7 2l5 5-5 5"/></svg>Categorise</button>
+    <button class="detail-action-btn" onclick="toast('Note saved');closeBS()"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><rect x="2" y="2" width="10" height="10" rx="1.5"/><path d="M4.5 5h5M4.5 7h3"/></svg>Add note</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast-el" role="status" aria-live="polite">
+  <div class="toast-icon"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 7l3 3 6-6"/></svg></div>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+(function(){
+  const now=new Date(),h=now.getHours();
+  document.getElementById('topbar-greeting').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Tee';
+  document.getElementById('topbar-date').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  window.switchPage=function(id,btn){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n=>{n.classList.remove('active');n.removeAttribute('aria-current')});
+    document.getElementById('page-'+id).classList.add('active');
+    if(btn){btn.classList.add('active');btn.setAttribute('aria-current','page')}
+  };
+
+  window.setBn=function(el){
+    document.querySelectorAll('.bn-item').forEach(b=>b.classList.remove('active'));
+    el.classList.add('active');
+  };
+
+  window.openSidebar=function(){
+    document.getElementById('sidebar').classList.add('open');
+    const ov=document.getElementById('sb-overlay');
+    ov.style.display='block';
+    requestAnimationFrame(()=>ov.classList.add('open'));
+    document.body.style.overflow='hidden';
+  };
+
+  window.closeSidebar=function(){
+    document.getElementById('sidebar').classList.remove('open');
+    const ov=document.getElementById('sb-overlay');
+    ov.classList.remove('open');
+    setTimeout(()=>{ov.style.display='none';document.body.style.overflow=''},260);
+  };
+
+  const sm={complete:'<span style="color:var(--success)">Completed</span>',pending:'<span style="color:var(--warning)">Pending</span>',refund:'<span style="color:var(--info)">Refund in progress</span>'};
+
+  function fill(p,icon,name,cat,amount,type,status,time,date,txnType,merchant){
+    document.getElementById(p+'-icon').textContent=icon;
+    document.getElementById(p+'-merchant').textContent=name;
+    document.getElementById(p+'-cat').textContent=cat;
+    const a=document.getElementById(p+'-amount');a.textContent=amount;a.style.color=type==='credit'?'var(--success)':'var(--text-primary)';
+    document.getElementById(p+'-date').textContent=date;document.getElementById(p+'-time').textContent=time;
+    document.getElementById(p+'-status').innerHTML=sm[status]||status;
+    document.getElementById(p+'-type').textContent=txnType;document.getElementById(p+'-merch2').textContent=merchant;
+    document.getElementById(p+'-ref').textContent='BU-'+Math.random().toString(36).substr(2,8).toUpperCase();
+  }
+
+  window.openDetail=function(row,name,icon,cat,amount,type,status,time,date,txnType,merchant,currency){
+    document.querySelectorAll('.txn-full-row').forEach(r=>r.classList.remove('selected'));
+    row.classList.add('selected');
+    if(window.matchMedia('(max-width:768px)').matches){
+      fill('bs',icon,name,cat,amount,type,status,time,date,txnType,merchant);
+      const ov=document.getElementById('bs-overlay');
+      ov.style.display='block';requestAnimationFrame(()=>ov.classList.add('open'));
+      document.getElementById('bottom-sheet').classList.add('open');
+    } else {
+      fill('d',icon,name,cat,amount,type,status,time,date,txnType,merchant);
+      document.getElementById('detail-empty-d').style.display='none';
+      document.getElementById('detail-content-d').style.display='block';
+    }
+  };
+
+  window.closeBS=function(){
+    document.getElementById('bottom-sheet').classList.remove('open');
+    const ov=document.getElementById('bs-overlay');
+    ov.classList.remove('open');
+    setTimeout(()=>{ov.style.display='none'},300);
+  };
+
+  window.filterType=function(btn,type){
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.txn-full-row').forEach(r=>{
+      const show=type==='all'||r.dataset.type===type||(type==='pending'&&r.querySelector('.badge-pending'));
+      r.style.display=show?'':'none';
+    });
+    updateGroups();
+  };
+
+  window.filterCat=function(cat){
+    document.querySelectorAll('.txn-full-row').forEach(r=>{r.style.display=(cat==='all'||r.dataset.cat===cat)?'':'none'});
+    updateGroups();
+  };
+
+  window.searchTxns=function(q){
+    const ql=q.toLowerCase();
+    document.querySelectorAll('.txn-full-row').forEach(r=>{r.style.display=(!q||(r.dataset.name||'').includes(ql))?'':'none'});
+    updateGroups();
+    document.getElementById('no-results').style.display=[...document.querySelectorAll('.txn-full-row')].every(r=>r.style.display==='none')?'block':'none';
+  };
+
+  function updateGroups(){
+    document.querySelectorAll('.txn-group').forEach(g=>{
+      g.style.display=[...g.querySelectorAll('.txn-full-row')].some(r=>r.style.display!=='none')?'':'none';
+    });
+  }
+
+  let tt;
+  window.toast=function(msg){
+    const el=document.getElementById('toast-el');
+    clearTimeout(tt);
+    document.getElementById('toast-msg').textContent=msg;
+    el.className='toast show';
+    tt=setTimeout(()=>{el.className='toast'},3000);
+  };
+
+  document.querySelectorAll('.txn-full-row').forEach(r=>{
+    r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();r.click()}});
+  });
+})();
+</script>
+</body>
+</html>
